@@ -103,6 +103,19 @@ function startScanner() {
     try {
       if (!result || !result.codeResult || !result.codeResult.code) return;
       const code = String(result.codeResult.code).trim();
+      // accept only exactly five numeric digits
+      const FIVE_DIGITS_RE = /^\d{5}$/;
+      if (!FIVE_DIGITS_RE.test(code)) {
+        // show invalid format on badge and reset confirmation state
+        try {
+          const badge = document.querySelector('#scannerArea .scan-confirm-badge');
+          if (badge) badge.textContent = 'Invalid format';
+        } catch (ex) {}
+        _lastDetectedCode = null;
+        _lastDetectedCount = 0;
+        _lastDetectedTime = 0;
+        return;
+      }
       const now = Date.now();
       const CONFIRM_THRESHOLD = 3; // number of identical reads required
       const TIME_WINDOW = 2000; // ms window to accumulate reads
